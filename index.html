@@ -28,7 +28,6 @@
   --shadow:0 18px 40px -22px rgba(44,42,38,.4);
   --r:22px;
   --maxw:560px;
-  --bar-h:138px;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -60,7 +59,7 @@ body::before{
   position:relative;z-index:2;
   max-width:var(--maxw);
   margin:0 auto;
-  padding:0 22px calc(var(--bar-h) + env(safe-area-inset-bottom) + 34px);
+  padding:0 22px calc(28px + env(safe-area-inset-bottom));
 }
 
 /* ───────────────────────── ЛОГО ───────────────────────── */
@@ -239,16 +238,98 @@ body::before{
 }
 .place b{color:var(--ink);font-weight:600;display:block;font-size:15px;margin-bottom:3px}
 
-/* ───────────────────────── ЛИПКИЕ КНОПКИ ───────────────────────── */
+/* ───────────────────────── ФОРМА ЗАЯВКИ ───────────────────────── */
+.form-card{
+  margin-top:32px;
+  background:rgba(248,245,239,.6);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:26px 22px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(4px);
+}
+.form-card h2{
+  font-weight:600;font-size:22px;letter-spacing:-.01em;
+  margin-bottom:6px;
+}
+.form-sub{
+  font-size:14px;color:var(--ink-soft);line-height:1.55;
+  margin-bottom:18px;
+}
+.field{display:block;margin-bottom:12px}
+.field span{
+  display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:6px;
+}
+.field input{
+  width:100%;
+  height:52px;
+  padding:0 16px;
+  font-family:inherit;font-size:15px;
+  color:var(--ink);
+  background:rgba(255,255,255,.55);
+  border:1px solid var(--line);
+  border-radius:14px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+}
+.field input::placeholder{color:#a39d92}
+.field input:focus{
+  border-color:var(--clay);
+  background:rgba(255,255,255,.85);
+  box-shadow:0 0 0 4px rgba(184,64,47,.1);
+}
+.hp{
+  position:absolute!important;left:-9999px!important;
+  width:1px!important;height:1px!important;opacity:0!important;
+  pointer-events:none;
+}
+.btn-submit{
+  margin-top:8px;
+  background:linear-gradient(135deg,var(--clay),var(--clay-deep));
+  color:#fff;
+  border:none;cursor:pointer;
+  box-shadow:0 12px 26px -14px rgba(156,53,38,.85);
+}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+.form-msg{
+  margin-top:14px;font-size:14px;line-height:1.5;
+  min-height:1.2em;
+}
+.form-msg.ok{color:#5a7a3a}
+.form-msg.err{color:var(--clay-deep)}
+.form-card.sent form{display:none}
+.form-card.sent .sent-block{
+  display:block;text-align:center;padding:14px 0 4px;
+}
+.sent-block{display:none}
+.sent-block .big{
+  font-size:38px;line-height:1;margin-bottom:10px;
+}
+.sent-block h3{
+  font-weight:600;font-size:18px;margin-bottom:8px;
+}
+.sent-block p{font-size:14px;color:var(--ink-soft);line-height:1.6}
+
+/* разделитель */
+.or-divider{
+  display:flex;align-items:center;gap:12px;
+  margin:28px 2px 16px;
+  color:var(--ink-soft);
+}
+.or-divider::before,.or-divider::after{
+  content:"";flex:1;height:1px;background:var(--line);
+}
+.or-divider span{
+  font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+}
+
+/* ───────────────────────── КНОПКИ ВНИЗУ ───────────────────────── */
 .bar{
-  position:fixed;left:0;right:0;bottom:0;z-index:20;
-  background:rgba(244,236,225,.86);
-  backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);
-  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  margin-top:30px;
+  padding:0 0 env(safe-area-inset-bottom);
 }
 .bar .inner{
-  max-width:var(--maxw);margin:0 auto;
   display:flex;flex-direction:column;gap:9px;
 }
 .btn{
@@ -316,6 +397,36 @@ body::before{
       Если проводишь лето в городе — приглашаем на курс
       <span class="em">«Вход в керамику»</span> для начинающих.
     </p>
+  </section>
+
+  <!-- ФОРМА ЗАЯВКИ -->
+  <section class="form-card reveal d3" id="formCard">
+    <h2>Оставь заявку на курс</h2>
+    <p class="form-sub">Напиши имя и удобный контакт — мы пришлём подробную программу в течение дня 🌿</p>
+
+    <form id="leadForm" novalidate>
+      <label class="field">
+        <span>Как тебя зовут</span>
+        <input type="text" name="name" required maxlength="80" autocomplete="name" placeholder="Имя">
+      </label>
+      <label class="field">
+        <span>Контакт</span>
+        <input type="text" name="contact" required maxlength="120" placeholder="@telegram, инста или телефон">
+      </label>
+      <!-- honeypot для спам-ботов: скрыто, люди не заполняют -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+
+      <button type="submit" class="btn btn-submit" id="submitBtn">
+        Записаться на курс
+      </button>
+      <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="sent-block">
+      <div class="big">🌿</div>
+      <h3>Спасибо! Заявка отправлена</h3>
+      <p>Мы свяжемся с тобой в течение дня и пришлём подробную программу курса.</p>
+    </div>
   </section>
 
   <!-- КАРТА КУРСА -->
@@ -391,22 +502,22 @@ body::before{
     рядом с метро Wileński · • a i n o • pottery club<br>
     Mała 5a, Warszawa
   </div>
+  <!-- КНОПКИ ДЛЯ ПРЯМОЙ СВЯЗИ -->
+  <div class="or-divider"><span>или напиши напрямую</span></div>
+  <nav class="bar">
+    <div class="inner">
+      <a class="btn btn-tg" href="https://t.me/zhmach" target="_blank" rel="noopener">
+        <svg class="tg-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        Написать в Telegram
+      </a>
+      <a class="btn btn-ig" href="https://www.instagram.com/aino.pottery?igsh=ZGZtOWRka2NiYTAw" target="_blank" rel="noopener">
+        <svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </a>
+    </div>
+  </nav>
 
 </div>
-
-<!-- ЛИПКИЕ КНОПКИ -->
-<nav class="bar">
-  <div class="inner">
-    <a class="btn btn-tg" href="https://t.me/zhmach" target="_blank" rel="noopener">
-      <svg class="tg-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-      Написать в Telegram
-    </a>
-    <a class="btn btn-ig" href="https://www.instagram.com/aino.pottery?igsh=ZGZtOWRka2NiYTAw" target="_blank" rel="noopener">
-      <svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>
-      Instagram
-    </a>
-  </div>
-</nav>
 
 <script>
 /* Плавная бесконечная карусель: авто-движение + drag с инерцией */
@@ -524,6 +635,56 @@ body::before{
       g._wheelT=setTimeout(function(){paused=false;},1000);
     }
   },{passive:false});
+})();
+
+/* Отправка формы на Cloudflare Worker */
+(function(){
+  var ENDPOINT='https://aino.dmytrii-barabash.workers.dev/';
+  var form=document.getElementById('leadForm');
+  if(!form)return;
+  var card=document.getElementById('formCard');
+  var btn=document.getElementById('submitBtn');
+  var msg=document.getElementById('formMsg');
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    msg.className='form-msg';msg.textContent='';
+
+    var name=(form.name.value||'').trim();
+    var contact=(form.contact.value||'').trim();
+    var website=(form.website.value||'').trim(); // honeypot
+
+    if(!name||!contact){
+      msg.className='form-msg err';
+      msg.textContent='Пожалуйста, заполни имя и контакт.';
+      return;
+    }
+
+    btn.disabled=true;
+    var orig=btn.textContent;
+    btn.textContent='Отправляем…';
+
+    fetch(ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:name,contact:contact,website:website})
+    })
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(d){return {ok:r.ok,data:d};});})
+    .then(function(res){
+      if(res.ok){
+        card.classList.add('sent');
+      }else{
+        msg.className='form-msg err';
+        msg.textContent=(res.data&&res.data.error)||'Не получилось отправить. Напиши, пожалуйста, в Telegram или Instagram.';
+        btn.disabled=false;btn.textContent=orig;
+      }
+    })
+    .catch(function(){
+      msg.className='form-msg err';
+      msg.textContent='Не получилось отправить. Напиши, пожалуйста, в Telegram или Instagram.';
+      btn.disabled=false;btn.textContent=orig;
+    });
+  });
 })();
 </script>
 
